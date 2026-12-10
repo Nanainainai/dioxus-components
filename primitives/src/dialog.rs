@@ -1,9 +1,9 @@
 //! Defines the [`DialogRoot`] component and its sub-components.
 
-use dioxus::document;
-use dioxus::prelude::*;
+use dioxus_core::document;
+use dioxus_core::prelude::*;
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{
     use_animated_open, use_controlled, use_global_escape_listener, use_id_or, use_outside_dismiss,
     use_unique_id, FOCUS_TRAP_JS,

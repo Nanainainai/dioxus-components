@@ -3,7 +3,7 @@
 use crate::condition::{is_loading, on_error as on_error_state};
 use crate::shorthand::{use_scoped_state, use_shorthand_ctx, AsyncToggleAction, ComponentState, EmitSignal, SaveStateScope, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{use_controlled, use_unique_id};
-use dioxus::{document::eval, prelude::*};
+use dioxus_core::{document::eval, prelude::*};
 use std::ops::Not;
 use std::rc::Rc;
 
@@ -353,7 +353,7 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
 
             // Aria says only Space can change the state of checkboxes.
             onkeydown: move |e| {
-                if e.key() == Key::Enter {
+                if e.key() == Key::Named(NamedKey::Enter) {
                     e.prevent_default();
                 }
             },

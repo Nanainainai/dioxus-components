@@ -1,5 +1,5 @@
 use crate::shorthand::ShorthandHandle;
-use dioxus::prelude::ReadableExt;
+use dioxus_core::prelude::ReadableExt;
 
 pub fn on_error(handle: ShorthandHandle) -> bool {
     handle.state.read().last_error

@@ -1,9 +1,9 @@
 //! Defines the [`Collapsible`] component and its sub-components.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{merge_attributes, use_controlled, use_id_or, use_unique_id};
-use dioxus::prelude::*;
 use dioxus_attributes::attributes;
+use dioxus_core::prelude::*;
 
 // TODO: more docs
 

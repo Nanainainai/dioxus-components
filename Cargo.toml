@@ -3,13 +3,31 @@ resolver = "3"
 members = ["primitives", "preview", "test-harness", "dioxus-attributes"]
 
 [workspace.dependencies]
+dioxus = "=0.8.0-alpha.4"
+dioxus-code = { version = "=0.2.0-alpha.4", default-features = false }
+dioxus-config-macro = "=0.8.0-alpha.4"
+dioxus-core = "=0.8.0-alpha.4"
+dioxus-fullstack-core = "=0.8.0-alpha.4"
+dioxus-i18n = "=0.7.0-alpha.1"
+dioxus-icons = "=0.2.0-alpha.4"
 dioxus-primitives = { path = "primitives" }
+dioxus-router = "=0.8.0-alpha.4"
+dioxus-rsx = "=0.8.0-alpha.4"
+dioxus-ssr = "=0.8.0-alpha.4"
+dioxus-timers = "=0.8.0-alpha.4"
+dioxus-vdom = "=0.8.0-alpha.4"
+lazy-js-bundle = "=0.8.0-alpha.4"
+manganis = "=0.8.0-alpha.4"
 tracing = { version = "0.1", features = ["std"] }
 
-dioxus = "0.7.8"
-dioxus-rsx = "0.7.8"
-
 [profile.release]
+opt-level = 2
+debug = "line-tables-only"
+lto = false
+incremental = true
+
+[profile.production]
+inherits = "release"
 opt-level = "z"
 debug = false
 lto = true
@@ -23,3 +41,51 @@ debug = 0
 [profile.dev.build-override]
 opt-level = 3
 codegen-units = 1
+
+[patch.crates-io]
+const-array-vec = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+const-serialize = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+const-serialize-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-asset-resolver = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-cli-config = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-config-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-config-macros = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-core = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-desktop = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-devtools = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-devtools-types = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-document = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-fullstack = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-fullstack-core = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-fullstack-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-history = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-hooks = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-html = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-html-internal-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-interpreter-js = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-liveview = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-logger = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-native = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-native-dom = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-router = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-router-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-rsx = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-server = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-signals = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-ssr = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-stores = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-stores-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-timers = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-vdom = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-vdom-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-vdom-template = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dioxus-web = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+dx-env = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+generational-box = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+lazy-js-bundle = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+manganis = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+manganis-core = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+manganis-macro = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+subsecond = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }
+subsecond-types = { git = "https://github.com/DioxusLabs/dioxus", rev = "4060781555c0db9828e1c4c071ee9ca18f65ec3b" }

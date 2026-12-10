@@ -1,7 +1,7 @@
 //! Defines the [`Progress`] component and its sub-components.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
-use dioxus::prelude::*;
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
+use dioxus_core::prelude::*;
 
 /// The props for the [`Progress`] component.
 #[derive(Props, Clone, PartialEq)]

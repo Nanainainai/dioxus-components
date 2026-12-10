@@ -1,8 +1,8 @@
 //! Defines the [`PopoverRoot`] component and its sub-components.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
-use dioxus::document;
-use dioxus::prelude::*;
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
+use dioxus_core::document;
+use dioxus_core::prelude::*;
 
 use crate::{
     use_animated_open, use_controlled, use_global_escape_listener, use_id_or, use_outside_dismiss,
@@ -437,10 +437,10 @@ pub fn PopoverTrigger(props: PopoverTriggerProps) -> Element {
     use_effect(use_reactive!(|id_attribute| {
         if let Some(id_attribute) = id_attribute {
             match &id_attribute.value {
-                dioxus_core::AttributeValue::Text(val) => id.set(val.to_string()),
-                dioxus_core::AttributeValue::Float(val) => id.set(val.to_string()),
-                dioxus_core::AttributeValue::Int(val) => id.set(val.to_string()),
-                dioxus_core::AttributeValue::Bool(val) => id.set(val.to_string()),
+                dioxus_vdom::AttributeValue::Text(val) => id.set(val.to_string()),
+                dioxus_vdom::AttributeValue::Float(val) => id.set(val.to_string()),
+                dioxus_vdom::AttributeValue::Int(val) => id.set(val.to_string()),
+                dioxus_vdom::AttributeValue::Bool(val) => id.set(val.to_string()),
                 _ => {}
             }
         }

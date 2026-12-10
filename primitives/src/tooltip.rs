@@ -1,12 +1,12 @@
 //! Defines the [`Tooltip`] component and its sub-components, which provide contextual information when hovering or focusing on elements.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{
     merge_attributes, use_animated_open, use_controlled, use_id_or, use_unique_id, ContentAlign,
     ContentSide,
 };
-use dioxus::prelude::*;
 use dioxus_attributes::attributes;
+use dioxus_core::prelude::*;
 
 #[derive(Clone, Copy)]
 struct TooltipCtx {
@@ -250,7 +250,7 @@ pub fn TooltipTrigger(props: TooltipTriggerProps) -> Element {
 
     // Handle keyboard events
     let handle_keydown = move |event: Event<KeyboardData>| {
-        if event.key() == Key::Escape && (ctx.open)() {
+        if event.key() == Key::Named(NamedKey::Escape) && (ctx.open)() {
             event.prevent_default();
             ctx.set_open.call(false);
         }

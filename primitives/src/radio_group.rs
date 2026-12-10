@@ -1,6 +1,6 @@
 //! Defines the [`RadioGroup`] component and its sub-components.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalPayload, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalPayload, SignalSubscription, TriggerEvent};
 use std::collections::HashMap;
 
 use crate::{
@@ -9,7 +9,7 @@ use crate::{
     },
     use_controlled, use_effect_with_cleanup,
 };
-use dioxus::prelude::*;
+use dioxus_core::prelude::*;
 
 #[derive(Clone, Copy)]
 struct RadioGroupCtx {
@@ -372,12 +372,12 @@ pub fn RadioItem(props: RadioItemProps) -> Element {
                 let horizontal = (ctx.horizontal)();
                 let mut prevent_default = true;
                 match key {
-                    Key::ArrowUp if !horizontal => ctx.focus_prev(),
-                    Key::ArrowDown if !horizontal => ctx.focus_next(),
-                    Key::ArrowLeft if horizontal => ctx.focus_prev(),
-                    Key::ArrowRight if horizontal => ctx.focus_next(),
-                    Key::Home => ctx.focus_start(),
-                    Key::End => ctx.focus_end(),
+                    Key::Named(NamedKey::ArrowUp) if !horizontal => ctx.focus_prev(),
+                    Key::Named(NamedKey::ArrowDown) if !horizontal => ctx.focus_next(),
+                    Key::Named(NamedKey::ArrowLeft) if horizontal => ctx.focus_prev(),
+                    Key::Named(NamedKey::ArrowRight) if horizontal => ctx.focus_next(),
+                    Key::Named(NamedKey::Home) => ctx.focus_start(),
+                    Key::Named(NamedKey::End) => ctx.focus_end(),
                     _ => prevent_default = false,
                 };
                 if prevent_default {

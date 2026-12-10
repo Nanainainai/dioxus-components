@@ -1,9 +1,9 @@
 //! Defines the [`Toggle`] component for creating toggle buttons.
 
 use crate::condition::{is_loading, on_error as on_error_state};
-use crate::shorthand::{use_scoped_state, use_shorthand, use_shorthand_ctx, AsyncToggleAction, ComponentState, EmitSignal, SaveStateScope, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{use_scoped_state, use_shorthand_ctx, AsyncToggleAction, ComponentState, EmitSignal, SaveStateScope, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::use_controlled;
-use dioxus::prelude::*;
+use dioxus_core::prelude::*;
 use std::rc::Rc;
 
 /// The props for the [`Toggle`] component.

@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use dioxus::dioxus_core::AttributeValue;
-use dioxus::prelude::*;
+use dioxus_core::prelude::*;
+use dioxus_vdom::AttributeValue;
 
 pub struct CustomSignalPayload {
     value: Arc<dyn Any + Send + Sync>,
@@ -1017,6 +1017,7 @@ pub fn registered_instances(component_id: &str) -> Vec<ComponentInstanceId> {
 }
 
 /// Returns the reactive runtime state for a specific mounted instance.
+#[allow(dead_code)]
 pub(crate) fn instance_state(instance_id: ComponentInstanceId) -> Option<Signal<ComponentRuntimeState>> {
     BUS.with(|bus| bus.borrow().get(&instance_id).map(|entry| entry.state))
 }

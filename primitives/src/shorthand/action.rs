@@ -1,4 +1,4 @@
-use dioxus::prelude::Callback;
+use dioxus_core::prelude::Callback;
 use std::future::Future;
 use std::pin::Pin;
 

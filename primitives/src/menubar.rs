@@ -1,7 +1,7 @@
 //! Defines the [`Menubar`] component and its sub-components.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
-use dioxus::prelude::*;
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
+use dioxus_core::prelude::*;
 
 use crate::{
     collection::{
@@ -306,13 +306,13 @@ pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
 
             onkeydown: move |event: Event<KeyboardData>| {
                 match event.key() {
-                    Key::Enter if !disabled() => {
+                    Key::Named(NamedKey::Enter) if !disabled() => {
                         ctx.set_open_menu.call((!is_open()).then(&*props.index));
                     }
-                    Key::Escape => ctx.set_open_menu.call(None),
-                    Key::ArrowLeft => ctx.focus.focus_prev(),
-                    Key::ArrowRight => ctx.focus.focus_next(),
-                    Key::ArrowDown if !disabled() => {
+                    Key::Named(NamedKey::Escape) => ctx.set_open_menu.call(None),
+                    Key::Named(NamedKey::ArrowLeft) => ctx.focus.focus_prev(),
+                    Key::Named(NamedKey::ArrowRight) => ctx.focus.focus_next(),
+                    Key::Named(NamedKey::ArrowDown) if !disabled() => {
                         if !is_open() {
                             menu_ctx.initial_focus.set(Some(CollectionPlacement::First));
                             ctx.set_open_menu.call(Some(props.index.cloned()));
@@ -320,7 +320,7 @@ pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
                             menu_ctx.focus_next();
                         }
                     },
-                    Key::ArrowUp if !disabled() => {
+                    Key::Named(NamedKey::ArrowUp) if !disabled() => {
                         if is_open() {
                             menu_ctx.focus_prev();
                         } else {
@@ -328,8 +328,8 @@ pub fn MenubarMenu(props: MenubarMenuProps) -> Element {
                             ctx.set_open_menu.call(Some(props.index.cloned()));
                         }
                     },
-                    Key::Home => ctx.focus.focus_first(),
-                    Key::End => ctx.focus.focus_last(),
+                    Key::Named(NamedKey::Home) => ctx.focus.focus_first(),
+                    Key::Named(NamedKey::End) => ctx.focus.focus_last(),
                     _ => return,
                 }
                 event.prevent_default();
@@ -684,7 +684,7 @@ pub fn MenubarItem(props: MenubarItemProps) -> Element {
             onkeydown: {
                 let value = props.value.clone();
                 move |event: Event<KeyboardData>| {
-                    if event.key() == Key::Enter || event.key() == Key::Character(" ".to_string()) {
+                    if event.key() == Key::Named(NamedKey::Enter) || event.key() == Key::Character(" ".to_string()) {
                         if !disabled() {
                             props.on_select.call(value.clone());
                             ctx.set_open_menu.call(None);

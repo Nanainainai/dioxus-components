@@ -1,9 +1,9 @@
 //! Defines the [`VirtualList`] component for rendering large lists with virtualization.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use std::collections::HashMap;
 
-use dioxus::prelude::*;
+use dioxus_core::prelude::*;
 use serde::Deserialize;
 
 use crate::r#virtual::{

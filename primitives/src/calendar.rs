@@ -1,10 +1,8 @@
 //! Defines the [`Calendar`] component and its sub-components, which provide a calendar interface with date selection and navigation.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
-use dioxus::{
-    core::{current_scope_id, ScopeId},
-    prelude::*,
-};
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
+use dioxus_core::prelude::*;
+use dioxus_vdom::current_scope_id;
 use std::{
     collections::HashSet,
     fmt::{self, Display},
@@ -678,15 +676,15 @@ pub fn Calendar(props: CalendarProps) -> Element {
                     }
                 };
                 match e.key() {
-                    Key::ArrowLeft => {
+                    Key::Named(NamedKey::ArrowLeft) => {
                         e.prevent_default();
                         set_focused_date(focused_date.previous_day());
                     }
-                    Key::ArrowRight => {
+                    Key::Named(NamedKey::ArrowRight) => {
                         e.prevent_default();
                         set_focused_date(focused_date.next_day());
                     }
-                    Key::ArrowUp => {
+                    Key::Named(NamedKey::ArrowUp) => {
                         e.prevent_default();
                         if e.modifiers().shift() {
                             if let Some(date) = previous_month(focused_date) {
@@ -696,7 +694,7 @@ pub fn Calendar(props: CalendarProps) -> Element {
                             set_focused_date(Some(focused_date.saturating_sub(7.days())));
                         }
                     }
-                    Key::ArrowDown => {
+                    Key::Named(NamedKey::ArrowDown) => {
                         e.prevent_default();
                         if e.modifiers().shift() {
                             if let Some(date) = next_month(focused_date) {
@@ -955,15 +953,15 @@ pub fn RangeCalendar(props: RangeCalendarProps) -> Element {
                     }
                 };
                 match e.key() {
-                    Key::ArrowLeft => {
+                    Key::Named(NamedKey::ArrowLeft) => {
                         e.prevent_default();
                         set_focused_date(focused_date.previous_day());
                     }
-                    Key::ArrowRight => {
+                    Key::Named(NamedKey::ArrowRight) => {
                         e.prevent_default();
                         set_focused_date(focused_date.next_day());
                     }
-                    Key::ArrowUp => {
+                    Key::Named(NamedKey::ArrowUp) => {
                         e.prevent_default();
                         if e.modifiers().shift() {
                             if let Some(date) = previous_month(focused_date) {
@@ -973,7 +971,7 @@ pub fn RangeCalendar(props: RangeCalendarProps) -> Element {
                             set_focused_date(Some(focused_date.saturating_sub(7.days())));
                         }
                     }
-                    Key::ArrowDown => {
+                    Key::Named(NamedKey::ArrowDown) => {
                         e.prevent_default();
                         if e.modifiers().shift() {
                             if let Some(date) = next_month(focused_date) {
@@ -983,7 +981,7 @@ pub fn RangeCalendar(props: RangeCalendarProps) -> Element {
                             set_focused_date(Some(focused_date.saturating_add(7.days())));
                         }
                     }
-                    Key::Escape => {
+                    Key::Named(NamedKey::Escape) => {
                         ctx.reset_selection((props.selected_range)());
                     }
                     _ => {}

@@ -1,7 +1,7 @@
 //! Root combobox component.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
-use dioxus::prelude::*;
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
+use dioxus_core::prelude::*;
 
 use super::super::context::{default_combobox_filter, ComboboxContext};
 use crate::{

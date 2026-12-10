@@ -1,12 +1,12 @@
 //! Defines the [`ToggleGroup`] component and its sub-components, which manage a group of toggle buttons with single or multiple selection.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{
     collection::{collection_item, use_collection_provider, use_item, CollectionState},
     toggle::Toggle,
     use_controlled,
 };
-use dioxus::prelude::*;
+use dioxus_core::prelude::*;
 use std::collections::HashSet;
 
 // Todo: docs, test controlled version
@@ -290,12 +290,12 @@ pub fn ToggleItem(props: ToggleItemProps) -> Element {
                 let mut prevent_default = true;
 
                 match key {
-                    Key::ArrowUp if !horizontal => ctx.focus_prev(),
-                    Key::ArrowDown if !horizontal => ctx.focus_next(),
-                    Key::ArrowLeft if horizontal => ctx.focus_prev(),
-                    Key::ArrowRight if horizontal => ctx.focus_next(),
-                    Key::Home => ctx.focus.focus_first(),
-                    Key::End => ctx.focus.focus_last(),
+                    Key::Named(NamedKey::ArrowUp) if !horizontal => ctx.focus_prev(),
+                    Key::Named(NamedKey::ArrowDown) if !horizontal => ctx.focus_next(),
+                    Key::Named(NamedKey::ArrowLeft) if horizontal => ctx.focus_prev(),
+                    Key::Named(NamedKey::ArrowRight) if horizontal => ctx.focus_next(),
+                    Key::Named(NamedKey::Home) => ctx.focus.focus_first(),
+                    Key::Named(NamedKey::End) => ctx.focus.focus_last(),
                     _ => prevent_default = false,
                 };
 

@@ -1,6 +1,6 @@
 //! Main Select and SelectMulti component implementations.
 
-use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use core::panic;
 use std::time::Duration;
 
@@ -10,8 +10,8 @@ use crate::{
     },
     use_controlled, use_effect, Controlled,
 };
-use dioxus::prelude::*;
-use dioxus_core::Task;
+use dioxus_core::prelude::*;
+use dioxus_vdom::Task;
 
 use super::super::context::SelectContext;
 

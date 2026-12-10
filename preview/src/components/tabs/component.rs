@@ -1,4 +1,5 @@
 use dioxus::prelude::*;
+use dioxus_primitives::shorthand::{ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription};
 use dioxus_primitives::tabs::{self, TabContentProps, TabListProps, TabTriggerProps};
 use dioxus_primitives::{dioxus_attributes::attributes, merge_attributes};
 
@@ -38,6 +39,38 @@ pub struct TabsProps {
     /// The variant of the tabs component.
     #[props(default)]
     pub variant: TabsVariant,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled active tab value.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when the active tab changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by these tabs.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Optional signal name bound to the active tab `value`.
+    #[props(default)]
+    pub bind_value: Option<String>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
 
     /// Additional attributes to apply to the tabs element.
     #[props(extends = GlobalAttributes)]
@@ -83,6 +116,14 @@ pub fn Tabs(props: TabsProps) -> Element {
             disabled: props.disabled,
             horizontal: props.horizontal,
             roving_loop: props.roving_loop,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            save_state_scope: props.save_state_scope,
+            emit_signal: props.emit_signal,
+            on_signal_received: props.on_signal_received,
+            bind_value: props.bind_value,
+            property_bindings: props.property_bindings,
             attributes: merged,
             {props.children}
         }

@@ -34,3 +34,7 @@ Pagination {
 
 - `PaginationLink` uses `is_active` to indicate the current page.
 - `PaginationPrevious` and `PaginationNext` show labels on larger (non-mobile) screens; labels are hidden on smaller screens to keep the control compact.
+
+## Shorthand Usage
+
+Any component function can also use `#[shorthand("ComponentId")]` (re-exported as `dioxus_primitives::shorthand_component`) to automatically register its mounted instance with the shared shorthand runtime bus and expose `use_shorthand("ComponentId")` conditions.

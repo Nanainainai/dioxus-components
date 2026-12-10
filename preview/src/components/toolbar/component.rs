@@ -17,6 +17,11 @@ pub fn Toolbar(props: ToolbarProps) -> Element {
             aria_label: props.aria_label,
             disabled: props.disabled,
             horizontal: props.horizontal,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: merged,
             {props.children}
         }

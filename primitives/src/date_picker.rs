@@ -1,5 +1,6 @@
 //! Defines the [`DatePicker`] and [`DateRangePicker`] components and its subcomponents, which allowing users to enter or select a date value
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{
     calendar::{
         weekday_abbreviation, AvailableRanges, CalendarProps, DateRange, RangeCalendarProps,
@@ -80,6 +81,30 @@ pub struct DatePickerProps {
     #[props(default = ReadSignal::new(Signal::new(false)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
+    /// Scoped signals emitted when the value or state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
     /// Additional attributes to extend the date picker element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -133,6 +158,19 @@ pub struct DatePickerProps {
 /// - `data-disabled`: Indicates if the DatePicker is disabled. Possible values are `true` or `false`.
 #[component]
 pub fn DatePicker(props: DatePickerProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
+
+    let emit_change = props.emit_signal.clone();
+    let on_value_change = props.on_value_change;
+    let wrapped_value_change = Callback::new(move |next| {
+        on_value_change.call(next);
+        let mut h = handle;
+        h.emit_for(TriggerEvent::Change, &emit_change);
+    });
+
     let open = use_signal(|| false);
     let focus = use_collection_provider(props.roving_loop);
     let available_ranges = use_memo(move || AvailableRanges::new(&props.disabled_ranges.read()));
@@ -148,7 +186,7 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
     });
 
     use_context_provider(|| DatePickerContext {
-        on_value_change: props.on_value_change,
+        on_value_change: wrapped_value_change,
         selected_date: props.selected_date,
     });
 
@@ -156,6 +194,7 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
         div {
             role: "group",
             aria_label: "Date",
+            "data-status": effective_state.as_str(),
             "data-disabled": (props.disabled)(),
             ..props.attributes,
             {props.children}

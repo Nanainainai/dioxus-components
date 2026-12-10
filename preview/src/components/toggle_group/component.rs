@@ -16,6 +16,13 @@ pub fn ToggleGroup(props: ToggleGroupProps) -> Element {
             allow_multiple_pressed: props.allow_multiple_pressed,
             horizontal: props.horizontal,
             roving_loop: props.roving_loop,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            save_state_scope: props.save_state_scope,
+            emit_signal: props.emit_signal,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: props.attributes,
             {props.children}
         }

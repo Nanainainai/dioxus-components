@@ -1,5 +1,6 @@
 //! Defines the [`ColorPicker`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::dioxus_elements::geometry::ClientPoint;
 use crate::move_interaction::{use_move_interaction, MoveEvent};
 use dioxus::html::geometry::euclid::Size2D;
@@ -97,6 +98,30 @@ pub struct ColorPickerProps {
     #[props(default)]
     pub on_color_change: Callback<Hsv<encoding::Srgb, f64>>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
+    /// Scoped signals emitted when the value or state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
     /// Whether the color picker is disabled
     #[props(default)]
     pub disabled: ReadSignal<bool>,
@@ -150,16 +175,30 @@ pub struct ColorPickerProps {
 /// - `data-disabled`: Indicates if the ColorPicker is disabled. Possible values are `true` or `false`.
 #[component]
 pub fn ColorPicker(props: ColorPickerProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
+
+    let emit_change = props.emit_signal.clone();
+    let on_color_change = props.on_color_change;
+    let wrapped_change = Callback::new(move |next: Hsv<encoding::Srgb, f64>| {
+        on_color_change.call(next);
+        let mut h = handle;
+        h.emit_for(TriggerEvent::Change, &emit_change);
+    });
+
     use_context_provider(|| ColorPickerContext {
         color: props.color,
-        on_color_change: props.on_color_change,
+        on_color_change: wrapped_change,
     });
 
     rsx! {
         div {
             role: "group",
             aria_label: "Color picker",
-            "data-disabled": (props.disabled)(),
+            "data-disabled": (props.disabled)() || effective_state.is_disabled(),
+            "data-status": effective_state.as_str(),
             ..props.attributes,
             {props.children}
         }

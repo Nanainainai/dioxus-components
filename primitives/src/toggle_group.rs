@@ -1,5 +1,6 @@
 //! Defines the [`ToggleGroup`] component and its sub-components, which manage a group of toggle buttons with single or multiple selection.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{
     collection::{collection_item, use_collection_provider, use_item, CollectionState},
     toggle::Toggle,
@@ -104,6 +105,34 @@ pub struct ToggleGroupProps {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled pressed items.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when pressed items change.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by this toggle group.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// Additional attributes to apply to the toggle group element
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -140,11 +169,27 @@ pub struct ToggleGroupProps {
 /// - `data-allow-multiple-pressed`: Indicates if multiple items can be pressed at the same time. Values are `true` or `false`.
 #[component]
 pub fn ToggleGroup(props: ToggleGroupProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let mut persisted = use_scoped_state(
+        &props.save_state_scope,
+        props.ctx.key().as_deref(),
+        || props.default_pressed.clone(),
+    );
+    let emit_change = props.emit_signal.clone();
+    let on_pressed_change = props.on_pressed_change;
     let (pressed, set_pressed) = use_controlled(
         props.pressed,
-        props.default_pressed,
-        props.on_pressed_change,
+        persisted.read().clone(),
+        Callback::new(move |next: HashSet<usize>| {
+            persisted.set(next.clone());
+            on_pressed_change.call(next);
+            let mut h = handle;
+            h.emit_for(TriggerEvent::Change, &emit_change);
+        }),
     );
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
 
     let focus = use_collection_provider(props.roving_loop);
     let mut ctx = use_context_provider(|| ToggleGroupCtx {
@@ -163,6 +208,7 @@ pub fn ToggleGroup(props: ToggleGroupProps) -> Element {
             onfocusout: move |_| ctx.focus.clear_focus(),
 
             "data-orientation": ctx.orientation(),
+            "data-status": effective_state.as_str(),
             "data-allow-multiple-pressed": ctx.allow_multiple_pressed,
             ..props.attributes,
 

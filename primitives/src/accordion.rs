@@ -1,5 +1,6 @@
 //! Defines the [`Accordion`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use crate::collection::{collection_item, use_item, CollectionOptions, CollectionState};
 use crate::dioxus_elements::Key;
 use crate::{use_animated_open, use_id_or, use_unique_id};
@@ -124,6 +125,26 @@ pub struct AccordionProps {
     #[props(default)]
     pub horizontal: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this accordion.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// Attributes to extend the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -183,6 +204,11 @@ pub struct AccordionProps {
 /// - `data-disabled`: Indicates if the accordion is disabled. values are `true` or `false`.
 #[component]
 pub fn Accordion(props: AccordionProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
+
     let mut ctx = use_context_provider(|| {
         AccordionContext::new(
             props.allow_multiple_open,
@@ -195,7 +221,8 @@ pub fn Accordion(props: AccordionProps) -> Element {
     rsx! {
         div {
             id: props.id,
-            "data-disabled": (props.disabled)(),
+            "data-disabled": (props.disabled)() || effective_state.is_disabled(),
+            "data-status": effective_state.as_str(),
 
             onfocusout: move |_| {
                 ctx.focus.clear_focus();

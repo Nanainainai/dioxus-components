@@ -18,6 +18,11 @@ pub fn Accordion(props: AccordionProps) -> Element {
             disabled: props.disabled,
             collapsible: props.collapsible,
             horizontal: props.horizontal,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: props.attributes,
             {props.children}
         }

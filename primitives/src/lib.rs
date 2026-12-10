@@ -12,6 +12,7 @@ use dioxus_core::AttributeValue::Text;
 use time::OffsetDateTime;
 
 pub use dioxus_attributes;
+pub use dioxus_attributes::shorthand as shorthand_component;
 
 pub mod accordion;
 pub mod alert_dialog;
@@ -23,6 +24,8 @@ pub mod collapsible;
 mod collection;
 pub mod color_picker;
 pub mod combobox;
+/// Condition helpers for component shorthand attributes.
+pub mod condition;
 pub mod context_menu;
 pub mod date_picker;
 pub mod dialog;
@@ -45,7 +48,10 @@ pub mod select;
 mod selectable;
 mod selection;
 pub mod separator;
+/// Shorthand behavioral, routing, signal, and state primitives.
+pub mod shorthand;
 pub mod slider;
+/// Switch primitive component.
 pub mod switch;
 pub mod tabs;
 pub mod tag_group;

@@ -20,6 +20,11 @@ pub fn TagGroup(props: TagGroupProps<String>) -> Element {
             allow_empty_selection: props.allow_empty_selection,
             escape_clears_selection: props.escape_clears_selection,
             roving_loop: props.roving_loop,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: props.attributes,
             {props.children}
         }

@@ -1,5 +1,6 @@
 //! Defines the [`Toast`] component and its sub-components, which provide a notification system for displaying temporary messages to users.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use crate::{
     portal::{use_portal, PortalIn, PortalOut},
     use_global_keydown_listener, use_unique_id,
@@ -72,6 +73,26 @@ pub struct ToastProviderProps {
     /// The callback to render a toast. Defaults to rendering the [`Toast`] component.
     #[props(default = Callback::new(|props: ToastPropsWithOwner| rsx! { Toast { ..props } }))]
     pub render_toast: Callback<ToastPropsWithOwner, Element>,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
 
     /// Additional attributes to apply to the toast container element.
     #[props(extends = GlobalAttributes)]
@@ -151,6 +172,10 @@ pub struct ToastListItemProps {
 /// - `--data-toast-count`: The number of toasts currently displayed.
 #[component]
 pub fn ToastProvider(props: ToastProviderProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let mut toasts = use_signal(VecDeque::new);
     let portal = use_portal();
 

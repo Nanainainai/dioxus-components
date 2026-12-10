@@ -1,5 +1,6 @@
 //! Defines the [`TagGroup`] and [`TagGroupMulti`] components and their sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription};
 use dioxus::prelude::*;
 
 use crate::{
@@ -403,6 +404,30 @@ pub struct TagGroupProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
+    /// Scoped signals emitted when the value or state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
     /// Additional attributes for the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -447,6 +472,30 @@ pub struct TagGroupMultiProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
+    /// Scoped signals emitted when the value or state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
     /// Additional attributes for the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -481,6 +530,10 @@ pub struct TagGroupMultiProps<T: Clone + PartialEq + 'static = String> {
 /// ```
 #[component]
 pub fn TagGroup<T: Clone + PartialEq + 'static>(props: TagGroupProps<T>) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let mut internal_value: Signal<Option<T>> = use_signal(|| props.default_value.clone());
     let value = use_memo(move || match props.value {
         Some(value) => value.cloned(),
@@ -552,6 +605,10 @@ pub fn TagGroup<T: Clone + PartialEq + 'static>(props: TagGroupProps<T>) -> Elem
 /// ```
 #[component]
 pub fn TagGroupMulti<T: Clone + PartialEq + 'static>(props: TagGroupMultiProps<T>) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let (multi_values, set_multi_internal) = use_controlled(
         props.values,
         props.default_values.clone(),

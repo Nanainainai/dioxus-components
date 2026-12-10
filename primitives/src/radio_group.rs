@@ -1,5 +1,6 @@
 //! Defines the [`RadioGroup`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalPayload, SignalSubscription, TriggerEvent};
 use std::collections::HashMap;
 
 use crate::{
@@ -104,6 +105,38 @@ pub struct RadioGroupProps {
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled selected value.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when the selected value changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by this radio group.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Optional signal name bound to the selected `value`.
+    #[props(default)]
+    pub bind_value: Option<String>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// Additional attributes to apply to the radio group element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -154,8 +187,35 @@ pub struct RadioGroupProps {
 /// - `data-disabled`: Indicates if the radio group is disabled. Values are `true` or `false`.
 #[component]
 pub fn RadioGroup(props: RadioGroupProps) -> Element {
-    let (value, set_value) =
-        use_controlled(props.value, props.default_value, props.on_value_change);
+    let handle = use_shorthand_ctx(&props.ctx);
+    let mut persisted = use_scoped_state(
+        &props.save_state_scope,
+        props.ctx.key().as_deref(),
+        || props.default_value.clone(),
+    );
+    let emit_change = props.emit_signal.clone();
+    let on_value_change = props.on_value_change;
+    let (value, set_value) = use_controlled(
+        props.value,
+        persisted.read().clone(),
+        Callback::new(move |next: String| {
+            persisted.set(next.clone());
+            on_value_change.call(next.clone());
+            let mut h = handle;
+            h.emit_for_with_value(TriggerEvent::Change, &emit_change, SignalPayload::String(next));
+        }),
+    );
+    let mut bindings = props.property_bindings.clone();
+    if let Some(signal_name) = &props.bind_value {
+        bindings.push(PropertyBinding::bind_string(
+            signal_name.clone(),
+            "value",
+            Callback::new(move |val: String| set_value.call(val)),
+        ));
+    }
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&bindings);
 
     // Native radio-group semantics: when nothing is selected, every radio stays
     // in the tab order until one is focused or checked.
@@ -178,6 +238,7 @@ pub fn RadioGroup(props: RadioGroupProps) -> Element {
     rsx! {
         div {
             role: "radiogroup",
+            "data-status": effective_state.as_str(),
             "data-orientation": if (props.horizontal)() { "horizontal" } else { "vertical" },
             "data-disabled": (props.disabled)(),
             aria_required: props.required,

@@ -1,5 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_icons::lucide::{Check, ChevronsUpDown};
+use dioxus_primitives::shorthand::{ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription};
 use dioxus_primitives::combobox::{
     self, default_combobox_filter, ComboboxEmptyProps, ComboboxOptionProps,
 };
@@ -46,6 +47,24 @@ pub struct ComboboxProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = Callback::new(|(q, t): (String, String)| default_combobox_filter(&q, &t)))]
     pub filter: Callback<(String, String), bool>,
 
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     #[props(default)]
     pub placeholder: ReadSignal<String>,
 
@@ -80,6 +99,12 @@ pub fn Combobox<T: Clone + PartialEq + 'static>(props: ComboboxProps<T>) -> Elem
             on_query_change: props.on_query_change,
             roving_loop: props.roving_loop,
             filter: props.filter,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            emit_signal: props.emit_signal,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: merged,
             div { class: Styles::dx_combobox_input_wrapper,
                 combobox::ComboboxInput {

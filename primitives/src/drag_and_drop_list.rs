@@ -1,4 +1,5 @@
 //! Defines the [`DragAndDropList`] component and its sub-components.
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use crate::collection::{collection_item, use_collection_provider, use_item, CollectionState};
 use dioxus::prelude::*;
 
@@ -286,6 +287,26 @@ pub struct DragAndDropListProps {
     #[props(default)]
     pub aria_label: Option<String>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// Additional attributes to apply to the list element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -351,6 +372,10 @@ pub struct DragAndDropLiveRegionProps {
 /// ```
 #[component]
 pub fn DragAndDropList(props: DragAndDropListProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let drag = use_signal(|| DragState::Idle);
     let list_items = use_signal(|| {
         props

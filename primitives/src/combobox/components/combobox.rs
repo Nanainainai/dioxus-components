@@ -1,5 +1,6 @@
 //! Root combobox component.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use dioxus::prelude::*;
 
 use super::super::context::{default_combobox_filter, ComboboxContext};
@@ -62,6 +63,30 @@ pub struct ComboboxProps<T: Clone + PartialEq + 'static = String> {
     #[props(default = Callback::new(|(q, t): (String, String)| default_combobox_filter(&q, &t)))]
     pub filter: Callback<(String, String), bool>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Scoped signals emitted when value or open state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// Additional attributes for the root element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -103,10 +128,34 @@ fn use_combobox_root(
 /// A single-select autocomplete input with a filterable popup list.
 #[component]
 pub fn Combobox<T: Clone + PartialEq + 'static>(props: ComboboxProps<T>) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
+
+    let emit_val = props.emit_signal.clone();
+    let on_value_change = props.on_value_change;
+    let wrapped_value_change = Callback::new(move |next: Option<T>| {
+        on_value_change.call(next);
+        let mut h = handle;
+        h.emit_for(TriggerEvent::Change, &emit_val);
+    });
+
+    let emit_open = props.emit_signal.clone();
+    let on_open_change = props.on_open_change;
+    let wrapped_open_change = Callback::new(move |next: bool| {
+        on_open_change.call(next);
+        let mut h = handle;
+        h.emit_for(
+            if next { TriggerEvent::Open } else { TriggerEvent::Close },
+            &emit_open,
+        );
+    });
+
     let (selected, set_value) = use_single_selectable_value(
         props.value,
         props.default_value,
-        props.on_value_change,
+        wrapped_value_change,
         "combobox",
     );
 
@@ -118,7 +167,7 @@ pub fn Combobox<T: Clone + PartialEq + 'static>(props: ComboboxProps<T>) -> Elem
         Controlled {
             value: props.open,
             default: props.default_open,
-            on_change: props.on_open_change,
+            on_change: wrapped_open_change,
         },
         Controlled {
             value: props.query,
@@ -131,7 +180,8 @@ pub fn Combobox<T: Clone + PartialEq + 'static>(props: ComboboxProps<T>) -> Elem
     rsx! {
         div {
             "data-state": if open() { "open" } else { "closed" },
-            "data-disabled": (props.disabled)(),
+            "data-disabled": (props.disabled)() || effective_state.is_disabled(),
+            "data-status": effective_state.as_str(),
             ..props.attributes,
             {props.children}
         }

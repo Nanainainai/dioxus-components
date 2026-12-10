@@ -1,5 +1,6 @@
 //! Defines the [`Navbar`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use crate::{
     collection::{
         collection_item, use_collection_provider, use_deferred_collection_focus, use_item,
@@ -30,6 +31,26 @@ pub struct NavbarProps {
     /// Whether focus should loop around when reaching the end.
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
 
     /// Additional attributes to apply to the navbar element.
     #[props(extends = GlobalAttributes)]
@@ -108,6 +129,10 @@ pub struct NavbarProps {
 /// - `data-disabled`: Indicates if the navbar is disabled. Values are `true` or `false`.
 #[component]
 pub fn Navbar(props: NavbarProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let mut open_nav = use_signal(|| None);
     let set_open_nav = use_callback(move |idx| open_nav.set(idx));
 
@@ -133,6 +158,7 @@ pub fn Navbar(props: NavbarProps) -> Element {
     rsx! {
         div {
             role: "navigation",
+            "data-status": effective_state.as_str(),
             display: "content",
             aria_label,
             div {

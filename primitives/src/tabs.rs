@@ -1,5 +1,6 @@
 //! Defines the [`Tabs`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalPayload, SignalSubscription, TriggerEvent};
 use crate::{
     collection::{collection_item, use_collection_provider, use_item, CollectionState},
     use_controlled, use_id_or, use_unique_id,
@@ -48,6 +49,38 @@ pub struct TabsProps {
     /// Whether focus should loop around when reaching the end.
     #[props(default = ReadSignal::new(Signal::new(true)))]
     pub roving_loop: ReadSignal<bool>,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled active tab value.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when the active tab changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by these tabs.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Optional signal name bound to the active tab `value`.
+    #[props(default)]
+    pub bind_value: Option<String>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
 
     /// Additional attributes to apply to the tabs element.
     #[props(extends = GlobalAttributes)]
@@ -107,8 +140,35 @@ pub struct TabsProps {
 /// - `data-disabled`: Indicates if the tabs are disabled. Values are `true` or `false`.
 #[component]
 pub fn Tabs(props: TabsProps) -> Element {
-    let (value, set_value) =
-        use_controlled(props.value, props.default_value, props.on_value_change);
+    let handle = use_shorthand_ctx(&props.ctx);
+    let mut persisted = use_scoped_state(
+        &props.save_state_scope,
+        props.ctx.key().as_deref(),
+        || props.default_value.clone(),
+    );
+    let emit_change = props.emit_signal.clone();
+    let on_value_change = props.on_value_change;
+    let (value, set_value) = use_controlled(
+        props.value,
+        persisted.read().clone(),
+        Callback::new(move |next: String| {
+            persisted.set(next.clone());
+            on_value_change.call(next.clone());
+            let mut h = handle;
+            h.emit_for_with_value(TriggerEvent::Change, &emit_change, SignalPayload::String(next));
+        }),
+    );
+    let mut bindings = props.property_bindings.clone();
+    if let Some(signal_name) = &props.bind_value {
+        bindings.push(PropertyBinding::bind_string(
+            signal_name.clone(),
+            "value",
+            Callback::new(move |val: String| set_value.call(val)),
+        ));
+    }
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&bindings);
 
     let focus = use_collection_provider(props.roving_loop);
     let mut ctx = use_context_provider(|| TabsContext {
@@ -125,7 +185,8 @@ pub fn Tabs(props: TabsProps) -> Element {
     rsx! {
         div {
             "data-orientation": if (props.horizontal)() { "horizontal" } else { "vertical" },
-            "data-disabled": (props.disabled)(),
+            "data-disabled": (props.disabled)() || effective_state.is_disabled(),
+            "data-status": effective_state.as_str(),
 
             onfocusout: move |_| ctx.focus.clear_focus(),
             ..props.attributes,

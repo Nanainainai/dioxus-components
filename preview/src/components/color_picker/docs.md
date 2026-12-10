@@ -41,3 +41,13 @@ ColorPickerRoot {
 
 If you only need to add content after the default controls, pass children to
 `ColorPicker`; they will be appended inside the default popover.
+
+## Shorthand Attributes
+
+| Attribute | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ctx` | `ShorthandCtx` | `None` | String key (`"my-id"`) or `ShorthandHandle` from `use_shorthand(id)` for persistence, bus targeting, and condition checks |
+| `state` | `Option<ComponentState>` | `None` | Custom/override state (`Idle`, `Disabled`, `Loading`, `Error`) |
+| `auto_state` | `bool` | `true` | Automatically sets `Loading` and `Error` from the shorthand handle |
+| `on_signal_received` | `Vec<SignalSubscription>` | `[]` | Named signal subscriptions required to receive scoped signals |
+| `property_bindings` | `Vec<PropertyBinding>` | `[]` | Explicit typed property bindings invoked by incoming signals |

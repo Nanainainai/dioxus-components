@@ -1,8 +1,10 @@
 //! Defines the [`Slider`] and [`RangeSlider`] components and their sub-components, which provide
 //! a range input control for selecting a single value or a value range within a specified range.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalPayload, SignalSubscription, TriggerEvent};
 use crate::move_interaction::{use_move_interaction, MoveEvent};
-use crate::use_controlled;
+use crate::{merge_attributes, use_controlled};
+use dioxus_attributes::attributes;
 use dioxus::prelude::*;
 use std::ops::Range;
 use std::rc::Rc;
@@ -90,6 +92,38 @@ pub struct SliderProps {
     #[props(default)]
     pub on_value_change: Callback<f64>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled slider value.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when the slider value changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by this slider.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Optional signal name bound to the slider `value` (expects I32 payload).
+    #[props(default)]
+    pub bind_value: Option<String>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
     /// The label for the slider (for accessibility)
     pub label: ReadSignal<Option<String>>,
 
@@ -136,8 +170,43 @@ pub struct SliderProps {
 /// - `data-orientation`: Indicates the orientation of the slider. Values are `horizontal` or `vertical`.
 #[component]
 pub fn Slider(props: SliderProps) -> Element {
-    let (value, set_value) =
-        use_controlled(props.value, props.default_value, props.on_value_change);
+    let handle = use_shorthand_ctx(&props.ctx);
+    let mut persisted = use_scoped_state(
+        &props.save_state_scope,
+        props.ctx.key().as_deref(),
+        || props.default_value,
+    );
+    let emit_change = props.emit_signal.clone();
+    let on_value_change = props.on_value_change;
+    let (value, set_value) = use_controlled(
+        props.value,
+        *persisted.read(),
+        Callback::new(move |next: f64| {
+            persisted.set(next);
+            on_value_change.call(next);
+            let mut h = handle;
+            h.emit_for_with_value(
+                TriggerEvent::Change,
+                &emit_change,
+                SignalPayload::I32(next.round() as i32),
+            );
+        }),
+    );
+    let mut bindings = props.property_bindings.clone();
+    if let Some(signal_name) = &props.bind_value {
+        bindings.push(PropertyBinding::bind_i32(
+            signal_name.clone(),
+            "value",
+            Callback::new(move |val: i32| set_value.call(val as f64)),
+        ));
+    }
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    let status_attr = attributes!(div {
+        "data-status": effective_state.as_str(),
+    });
+    let merged_attrs = merge_attributes(vec![status_attr, props.attributes]);
+    handle.sync_meta(&merged_attrs, &props.on_signal_received);
+    handle.sync_bindings(&bindings);
 
     let thumbs = use_memo(move || vec![value()]);
     let set_thumb = use_callback(move |(_idx, v): (usize, f64)| set_value.call(v));
@@ -153,7 +222,7 @@ pub fn Slider(props: SliderProps) -> Element {
             horizontal: props.horizontal,
             inverted: props.inverted,
             label: props.label,
-            attributes: props.attributes,
+            attributes: merged_attrs,
             {props.children}
         }
     }

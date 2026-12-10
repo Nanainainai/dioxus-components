@@ -1,5 +1,6 @@
 //! Defines the [`Collapsible`] component and its sub-components.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_scoped_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, SaveStateScope, ShorthandCtx, SignalSubscription, TriggerEvent};
 use crate::{merge_attributes, use_controlled, use_id_or, use_unique_id};
 use dioxus::prelude::*;
 use dioxus_attributes::attributes;
@@ -44,6 +45,38 @@ pub struct CollapsibleProps {
     /// The provided argument is a bool of whether the collapsible is open or closed.
     #[props(default)]
     pub on_open_change: Callback<bool>,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Persistence scope for uncontrolled open state.
+    #[props(default)]
+    pub save_state_scope: SaveStateScope,
+
+    /// Scoped signals emitted when open state changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
+    /// Named signal subscriptions accepted by this collapsible.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Optional signal name bound to this collapsible's `open` property.
+    #[props(default)]
+    pub bind_open: Option<String>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
 
     /// Render the root element as a custom component/element.
     #[props(default)]
@@ -91,22 +124,68 @@ pub struct CollapsibleProps {
 /// - `data-disabled`: Indicates if the collapsible is disabled. values are `true` or `false`.
 #[component]
 pub fn Collapsible(props: CollapsibleProps) -> Element {
-    let (open, set_open) = use_controlled(props.open, props.default_open, props.on_open_change);
+    let mut handle = use_shorthand_ctx(&props.ctx);
+
+    let mut persisted = use_scoped_state(
+        &props.save_state_scope,
+        props.ctx.key().as_deref(),
+        || props.default_open,
+    );
+
+    let emit_change = props.emit_signal.clone();
+    let on_open_change = props.on_open_change;
+    let (open, set_open_raw) = use_controlled(
+        props.open,
+        *persisted.read(),
+        Callback::new(move |next: bool| {
+            persisted.set(next);
+            on_open_change.call(next);
+            let mut h = handle;
+            h.emit_for(
+                if next { TriggerEvent::Open } else { TriggerEvent::Close },
+                &emit_change,
+            );
+        }),
+    );
+
+    let mut bindings = props.property_bindings.clone();
+    if let Some(signal_name) = &props.bind_open {
+        bindings.push(PropertyBinding::bind_bool(
+            signal_name.clone(),
+            "open",
+            Callback::new(move |val: bool| {
+                set_open_raw.call(val);
+            }),
+        ));
+    }
+
+    let effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    let is_disabled = (props.disabled)() || effective_state.is_disabled();
+    handle.set_checked(open());
 
     let aria_controls_id = use_unique_id();
     use_context_provider(|| CollapsibleCtx {
         open,
-        set_open,
+        set_open: set_open_raw,
         disabled: props.disabled,
         keep_mounted: props.keep_mounted,
         aria_controls_id,
     });
 
-    let base = attributes!(div {
+    let mut base = attributes!(div {
         "data-open": open,
-        "data-disabled": props.disabled,
+        "data-disabled": is_disabled,
+        "data-status": effective_state.as_str(),
     });
+    if effective_state.is_loading() {
+        base.extend(attributes!(div { "data-loading": "true", "aria-busy": "true" }));
+    }
+    if effective_state.is_error() {
+        base.extend(attributes!(div { "data-error": "true", "aria-invalid": "true" }));
+    }
     let merged = merge_attributes(vec![base, props.attributes]);
+    handle.sync_meta(&merged, &props.on_signal_received);
+    handle.sync_bindings(&bindings);
 
     if let Some(dynamic) = props.r#as {
         dynamic.call(merged)

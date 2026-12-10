@@ -1,5 +1,6 @@
 //! Defines the [`Calendar`] component and its sub-components, which provide a calendar interface with date selection and navigation.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, EmitSignal, PropertyBinding, ShorthandCtx, SignalSubscription, TriggerEvent};
 use dioxus::{
     core::{current_scope_id, ScopeId},
     prelude::*,
@@ -480,6 +481,30 @@ pub struct CalendarProps {
     #[props(default)]
     pub on_date_change: Callback<Option<Date>>,
 
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
+
+    /// Scoped signals emitted when the selected date changes.
+    #[props(default)]
+    pub emit_signal: Vec<EmitSignal>,
+
     /// Callback when display weekday
     #[props(default = Callback::new(|weekday: Weekday| weekday_abbreviation(weekday).to_string()))]
     pub on_format_weekday: Callback<Weekday, String>,
@@ -584,6 +609,18 @@ impl DefaultCalendarProps for CalendarProps {
 /// - `data-disabled`: Indicates if the calendar is disabled. Possible values are `true` or `false`.
 #[component]
 pub fn Calendar(props: CalendarProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
+
+    let emit_change = props.emit_signal.clone();
+    let on_date_change = props.on_date_change;
+    let wrapped_date_change = Callback::new(move |next: Option<Date>| {
+        on_date_change.call(next);
+        let mut h = handle;
+        h.emit_for(TriggerEvent::Change, &emit_change);
+    });
     let available_ranges = use_memo(move || AvailableRanges::new(&props.disabled_ranges.read()));
     let view_registrations = use_signal(Vec::new);
 
@@ -604,7 +641,7 @@ pub fn Calendar(props: CalendarProps) -> Element {
     // Create Calendar context provider for child components
     use_context_provider(|| CalendarContext {
         selected_date: props.selected_date,
-        set_selected_date: props.on_date_change,
+        set_selected_date: wrapped_date_change,
     });
 
     rsx! {

@@ -1,5 +1,6 @@
 //! Defines the [`VirtualList`] component for rendering large lists with virtualization.
 
+use crate::shorthand::{effective_state as resolve_effective_state, use_shorthand, use_shorthand_ctx, ComponentState, PropertyBinding, ShorthandCtx, SignalSubscription};
 use std::collections::HashMap;
 
 use dioxus::prelude::*;
@@ -24,6 +25,26 @@ pub struct VirtualListProps {
     pub estimate_size: Option<Callback<usize, u32>>,
     /// Renders a single item by its absolute index.
     pub render_item: Callback<usize, Element>,
+
+    /// Handle from `use_shorthand(id)` for isolated condition checks.
+    #[props(into, default)]
+    pub ctx: ShorthandCtx,
+
+    /// Custom or override component state.
+    #[props(default)]
+    pub state: Option<ComponentState>,
+
+    /// Automatically reflects Loading and Error state from the shorthand handle.
+    #[props(default = true)]
+    pub auto_state: bool,
+
+    /// Named signal subscriptions accepted by this component.
+    #[props(default)]
+    pub on_signal_received: Vec<SignalSubscription>,
+
+    /// Explicit property bindings invoked by incoming signals.
+    #[props(default)]
+    pub property_bindings: Vec<PropertyBinding>,
     /// Additional attributes to apply to the container element.
     #[props(extends = GlobalAttributes)]
     pub attributes: Vec<Attribute>,
@@ -73,12 +94,17 @@ pub struct VirtualListProps {
 /// All user-provided `attributes` are spread onto the container element.
 #[component]
 pub fn VirtualList(props: VirtualListProps) -> Element {
+    let handle = use_shorthand_ctx(&props.ctx);
+    let _effective_state = resolve_effective_state(handle, props.state, props.auto_state);
+    handle.sync_meta(&props.attributes, &props.on_signal_received);
+    handle.sync_bindings(&props.property_bindings);
     let VirtualListProps {
         count,
         buffer,
         estimate_size,
         render_item,
         attributes,
+        ..
     } = props;
 
     let container_id = crate::use_unique_id();

@@ -16,6 +16,11 @@ pub fn VirtualList(props: VirtualListProps) -> Element {
             buffer: props.buffer,
             estimate_size: props.estimate_size,
             render_item: props.render_item,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: merged,
         }
     }

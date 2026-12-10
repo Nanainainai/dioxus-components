@@ -13,6 +13,11 @@ pub fn Menubar(props: MenubarProps) -> Element {
             class: Styles::dx_menubar,
             disabled: props.disabled,
             roving_loop: props.roving_loop,
+            ctx: props.ctx,
+            state: props.state,
+            auto_state: props.auto_state,
+            on_signal_received: props.on_signal_received,
+            property_bindings: props.property_bindings,
             attributes: props.attributes,
             {props.children}
         }
